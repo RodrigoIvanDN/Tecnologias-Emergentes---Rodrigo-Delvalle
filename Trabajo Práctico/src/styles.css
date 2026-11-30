@@ -1,0 +1,35 @@
+body {
+  background: #f2f6fa;
+  color: #172639;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.app-header {
+  border-bottom: 3px solid #77c3d4;
+  background: #153148;
+  color: #fff;
+}
+
+.app-mark {
+  border: 1px solid #77c3d4;
+  border-radius: 0.25rem;
+  padding: 0.2rem 0.4rem;
+  color: #bfeaf3;
+  font-family: Consolas, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.login-panel {
+  max-width: 27rem;
+  margin: clamp(2rem, 10vh, 6rem) auto 2rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: #205b82;
+  --bs-btn-border-color: #205b82;
+  --bs-btn-hover-bg: #194968;
+  --bs-btn-hover-border-color: #194968;
+  --bs-btn-active-bg: #153b55;
+  --bs-btn-active-border-color: #153b55;
+}
