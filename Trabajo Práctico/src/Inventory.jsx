@@ -47,58 +47,7 @@ export default function Inventory({ token, onExpired }) {
     }
 
     loadProducts()
-    function productSaved(wasEditing) {
-    setEditing(null)
-    setNotice(wasEditing ? 'Producto actualizado.' : 'Producto creado.')
-    if (!wasEditing) setPage(1)
-    setReload((value) => value + 1)
-  }
-
-  async function deleteProduct(product) {
-    if (!window.confirm(`¿Eliminar «${product.name}» del inventario?`)) return
-
-    setDeleting(true)
-    setNotice('')
-    setActionError('')
-
-    try {
-      await api(`${productsPath}${product.id}/`, { token, method: 'DELETE' })
-      setNotice('Producto eliminado.')
-      if (page > 1 && products.results.length === 1) setPage(page - 1)
-      setReload((value) => value + 1)
-    } catch (requestError) {
-      if (requestError.status === 401) {
-        onExpired()
-      } else {
-        setActionError('No se pudo eliminar el producto. Volvé a intentarlo.')
-      }
-    } finally {
-      setDeleting(false)
-    }
-  }
-
-  function openForm(product) {
-    setActionError('')
-    setNotice('')
-    setEditing(product)
-  }
-
-  if (editing) {
-    return (
-      <div className="py-4 py-sm-5" id="inventario">
-        <h1 className="h2 mb-4">Inventario</h1>
-        <ProductForm
-          product={editing}
-          token={token}
-          onSaved={productSaved}
-          onCancel={() => setEditing(null)}
-          onExpired={onExpired}
-        />
-      </div>
-    )
-  }
-
-  return () => controller.abort()
+    return () => controller.abort()
   }, [token, page, reload, onExpired])
 
   function productSaved(wasEditing) {
@@ -173,7 +122,7 @@ export default function Inventory({ token, onExpired }) {
       ) : products && (
         <>
           <div className="card shadow-sm">
-            <div className="table-responsive">
+            <div className="table-responsive" role="region" aria-label="Tabla de productos" tabIndex={0}>
               <table className="table align-middle mb-0">
                 <caption className="visually-hidden">Listado de productos</caption>
                 <thead>

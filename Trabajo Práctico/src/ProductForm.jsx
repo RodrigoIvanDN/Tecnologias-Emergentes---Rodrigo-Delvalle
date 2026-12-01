@@ -103,7 +103,7 @@ export default function ProductForm({ product, token, onSaved, onCancel, onExpir
               <div className="col-md-6">
                 <label className="form-label" htmlFor="product-category">Categoría</label>
                 {categories ? (
-                  <select className="form-select" id="product-category" name="category" defaultValue={product.category?.id ?? ''}>
+                  <select key="categories-ready" className="form-select" id="product-category" name="category" defaultValue={product.category?.id ?? ''}>
                     <option value="">Sin categoría</option>
                     {categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
                   </select>
