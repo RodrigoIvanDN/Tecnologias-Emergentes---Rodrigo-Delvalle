@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import ProductForm from './ProductForm.jsx'
 
 const productsPath = '/api/inventory/products/'
 const priceFormat = new Intl.NumberFormat('es-PY', {
@@ -13,6 +14,8 @@ export default function Inventory({ token, onExpired }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [editing, setEditing] = useState(null)
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -40,12 +43,70 @@ export default function Inventory({ token, onExpired }) {
     }
 
     loadProducts()
-    return () => controller.abort()
+    function productSaved(wasEditing) {
+    setEditing(null)
+    setNotice(wasEditing ? 'Producto actualizado.' : 'Producto creado.')
+    if (!wasEditing) setPage(1)
+    setReload((value) => value + 1)
+  }
+
+  function openForm(product) {
+    setNotice('')
+    setEditing(product)
+  }
+
+  if (editing) {
+    return (
+      <div className="py-4 py-sm-5" id="inventario">
+        <h1 className="h2 mb-4">Inventario</h1>
+        <ProductForm
+          product={editing}
+          token={token}
+          onSaved={productSaved}
+          onCancel={() => setEditing(null)}
+          onExpired={onExpired}
+        />
+      </div>
+    )
+  }
+
+  return () => controller.abort()
   }, [token, page, reload, onExpired])
+
+  function productSaved(wasEditing) {
+    setEditing(null)
+    setNotice(wasEditing ? 'Producto actualizado.' : 'Producto creado.')
+    if (!wasEditing) setPage(1)
+    setReload((value) => value + 1)
+  }
+
+  function openForm(product) {
+    setNotice('')
+    setEditing(product)
+  }
+
+  if (editing) {
+    return (
+      <div className="py-4 py-sm-5" id="inventario">
+        <h1 className="h2 mb-4">Inventario</h1>
+        <ProductForm
+          product={editing}
+          token={token}
+          onSaved={productSaved}
+          onCancel={() => setEditing(null)}
+          onExpired={onExpired}
+        />
+      </div>
+    )
+  }
 
   return (
     <section className="py-4 py-sm-5" aria-labelledby="inventario">
-      <h1 className="h2 mb-4" id="inventario">Inventario</h1>
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 className="h2 mb-0" id="inventario">Inventario</h1>
+        <button className="btn btn-primary" type="button" onClick={() => openForm({})}>Nuevo producto</button>
+      </div>
+      {notice && <p className="alert alert-success" role="status">{notice}</p>}
 
       {loading ? (
         <p role="status">Cargando productos…</p>
@@ -69,6 +130,7 @@ export default function Inventory({ token, onExpired }) {
                     <th scope="col">Categoría</th>
                     <th scope="col" className="text-end">Precio</th>
                     <th scope="col" className="text-end">Stock</th>
+                    <th scope="col" className="text-end">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -79,10 +141,13 @@ export default function Inventory({ token, onExpired }) {
                       <td>{product.category?.name || '—'}</td>
                       <td className="text-end">{priceFormat.format(product.price)}</td>
                       <td className="text-end">{product.stock_quantity}</td>
+                      <td className="text-end">
+                        <button className="btn btn-sm btn-outline-secondary" type="button" aria-label={`Editar ${product.name}`} onClick={() => openForm(product)}>Editar</button>
+                      </td>
                     </tr>
                   ))}
                   {products.results.length === 0 && (
-                    <tr><td className="text-center text-secondary py-4" colSpan={5}>Todavía no hay productos.</td></tr>
+                    <tr><td className="text-center text-secondary py-4" colSpan={6}>Todavía no hay productos.</td></tr>
                   )}
                 </tbody>
               </table>
