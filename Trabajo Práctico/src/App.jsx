@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { api } from './api.js'
+import Inventory from './Inventory.jsx'
 
 const sessionKey = 'minierp-access-token'
 
@@ -31,6 +32,12 @@ export default function App() {
     }
   }
 
+  const expireSession = useCallback(() => {
+    sessionStorage.removeItem(sessionKey)
+    setToken(null)
+    setError('Tu sesión venció. Volvé a iniciar sesión.')
+  }, [])
+
   function signOut() {
     sessionStorage.removeItem(sessionKey)
     setToken(null)
@@ -52,7 +59,7 @@ export default function App() {
       </header>
       <main className="container">
         {token ? (
-          <h1 className="h2 mt-4" id="inventario">Inventario</h1>
+          <Inventory token={token} onExpired={expireSession} />
         ) : (
           <section className="login-panel card shadow-sm" aria-labelledby="login-title">
             <div className="card-body p-4 p-sm-5">
